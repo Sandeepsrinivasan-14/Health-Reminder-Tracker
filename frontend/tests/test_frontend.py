@@ -85,3 +85,16 @@ def test_every_page_renders(env, page):
     at = AppTest.from_file(APP_FILE, default_timeout=30).run()
     at.sidebar.radio[0].set_value(page).run()
     assert not at.exception, at.exception
+
+
+def test_hosted_dashboard_requires_access_code(env, monkeypatch):
+    monkeypatch.setenv("FRONTEND_ACCESS_CODE", "synthetic-café-code")
+    at = AppTest.from_file(APP_FILE, default_timeout=30).run()
+    assert at.text_input[0].label == "Access code"
+    at.text_input[0].set_value("wrong")
+    at.button[0].click().run()
+    assert at.error[0].value == "Access code is incorrect."
+    at.text_input[0].set_value("synthetic-café-code")
+    at.button[0].click().run()
+    assert not at.exception
+    assert any("Health Reminder" in title.value for title in at.sidebar.title)

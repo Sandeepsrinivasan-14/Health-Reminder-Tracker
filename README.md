@@ -100,7 +100,7 @@ docker compose up --build
 ### Option 3: deploy to Render
 
 Click **Deploy to Render** above. The blueprint creates a free PostgreSQL database, the API (with a generated
-`API_KEY`) and the frontend. Add the optional Groq, Twilio and SMTP keys in the Render dashboard.
+`API_KEY`) and the frontend. Copy the generated `FRONTEND_ACCESS_CODE` from the frontend service environment to enter the dashboard. If Render assigns a different API hostname, set the frontend's `API_URL` to the API service's public HTTPS URL. Confirm `/health` on the API and open the frontend before publishing its link. Add optional Groq, Twilio and SMTP keys from the Render dashboard if needed.
 
 ## Configuration
 
@@ -110,6 +110,7 @@ All settings are environment variables (see [.env.example](.env.example)). Only 
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///./health_tracker.db` | Any SQLAlchemy URL; `postgres://` URLs are normalised automatically |
 | `API_KEY` | empty (auth off) | Shared secret the frontend sends as `X-API-Key`; **set this in any deployment** |
+| `FRONTEND_ACCESS_CODE` | empty (local dashboard) | Shared access code for the Streamlit dashboard. Render generates it for hosted access. |
 | `CORS_ORIGINS` | `http://localhost:8501` | Comma-separated allowed origins |
 | `TIMEZONE` | `Asia/Kolkata` | Decides which doses count as "today" |
 | `GROQ_API_KEY` | empty | Enables the LLM assistant |

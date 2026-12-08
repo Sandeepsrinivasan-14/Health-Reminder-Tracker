@@ -5,7 +5,9 @@ Run:  streamlit run frontend/streamlit_app.py   (expects the API at $API_URL, de
 
 from __future__ import annotations
 
+import hmac
 import json
+import os
 from datetime import time
 
 import pandas as pd
@@ -18,6 +20,19 @@ from api_client import APIError, HealthAPI
 
 st.set_page_config(page_title="Health Reminder Tracker", page_icon="🩺", layout="wide")
 theme.inject_css()
+
+access_code = os.environ.get("FRONTEND_ACCESS_CODE")
+if access_code and not st.session_state.get("access_granted"):
+    st.title("Health Reminder Tracker")
+    with st.form("access_form", clear_on_submit=True):
+        provided_code = st.text_input("Access code", type="password")
+        submitted = st.form_submit_button("Continue")
+    if submitted:
+        if hmac.compare_digest(provided_code.encode(), access_code.encode()):
+            st.session_state["access_granted"] = True
+            st.rerun()
+        st.error("Access code is incorrect.")
+    st.stop()
 
 METRIC_LABELS = {"blood_pressure": "Blood pressure", "heart_rate": "Heart rate", "blood_glucose": "Blood glucose", "bmi": "BMI"}
 MED_CATEGORIES = ["BP", "Diabetes", "Cholesterol", "Heart", "Thyroid", "Pain", "Vitamin", "Antibiotic", "Other"]
@@ -50,7 +65,9 @@ def medication_alarm(pending: list[dict]) -> None:
 
     Data is passed as JSON, never string-interpolated into JS, so medication names cannot inject script.
     """
-    payload = json.dumps([{"id": m["id"], "name": m["name"], "dosage": m["dosage"], "time": m["schedule_time"]} for m in pending])
+    payload = json.dumps(
+        [{"id": m["id"], "name": m["name"], "dosage": m["dosage"], "time": m["schedule_time"]} for m in pending]
+    ).replace("<", "\\u003c")
     components.html(
         f"""
 <script>
